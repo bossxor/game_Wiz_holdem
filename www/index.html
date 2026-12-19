@@ -517,7 +517,7 @@ function Game({cfg, settings, onExit}) {
     <div className="col" style={{height:'100dvh',overflow:'hidden'}}>
 
       <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px 4px'}}>
-        <button className="round" onClick={()=>(gameOver||confirm('메인 화면으로 나갈까요? 진행 중인 게임은 사라집니다.'))&&onExit()}>🏠</button>
+        <button className="round" aria-label="메인으로" onClick={()=>(gameOver||confirm('메인 화면으로 나갈까요? 진행 중인 게임은 사라집니다.'))&&onExit()}>🏠</button>
         <div style={{flex:1,textAlign:'center'}}>
           <div style={{display:'flex',justifyContent:'center',gap:6,marginBottom:3}}>
             {STEPS.map((s,i)=><span key={s} style={{width:i===step?22:8,height:8,borderRadius:4,transition:'all .3s',
@@ -525,7 +525,7 @@ function Game({cfg, settings, onExit}) {
           </div>
           <div style={{fontSize:12,color:'#b9a8e6'}}>블라인드 {st.sb}/{st.bb}</div>
         </div>
-        <button className="round" onClick={()=>setShowLog(true)}>📜</button>
+        <button className="round" aria-label="게임 기록" onClick={()=>setShowLog(true)}>📜</button>
       </div>
 
       <div style={{flex:1,overflowY:'auto',padding:'2px 12px 8px',display:'flex',flexDirection:'column',gap:7}}>
