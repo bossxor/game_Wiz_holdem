@@ -31,6 +31,20 @@ try {
   await context.route("**/*", route => route.request().url().startsWith(url + "/")
     ? route.continue() : route.abort());
   await page.goto(url + "/game/");
+  const settings = page.getByRole("button", { name: /설정/ });
+  await settings.focus();
+  await page.keyboard.press("Enter");
+  const nickname = page.getByRole("textbox", { name: "닉네임", exact: true });
+  await nickname.waitFor();
+  await page.getByText("닉네임", { exact: true }).click();
+  assert(await nickname.evaluate(el => document.activeElement === el), "visible name label focuses the input");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("Fixture");
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("wiz-settings")).name === "Fixture");
+  await page.reload();
+  await settings.click();
+  assert.equal(await nickname.inputValue(), "Fixture", "fictional nickname persists after reload");
+  await page.getByText("← 뒤로", { exact: true }).click();
   await page.getByText("게임 시작", { exact: true }).click();
   await page.getByText("빠른 시작", { exact: true }).click();
   const trigger = page.getByRole("button", { name: "게임 기록", exact: true });
