@@ -33,6 +33,13 @@
   .btn .sub{font-size:14px;opacity:.9;margin-top:1px;}
   .chip{flex:1;padding:7px 0;border-radius:14px;border:2px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.07);color:#e4daff;font-size:15px;cursor:pointer;}
   .chip.on{background:#ffc93d;border-color:#ffe08a;color:#3a2400;box-shadow:0 0 14px rgba(255,201,61,0.45);}
+  .seg{border:0;min-width:0;margin-bottom:18px}
+  .seg legend{width:100%;color:#cdbff0;font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
+  .seg-options{display:flex;flex-wrap:wrap;gap:8px}
+  .seg .chip{position:relative;display:flex;align-items:center;justify-content:center;flex:1 0 max(44px,3em);min-width:0;min-height:44px;padding:7px 5px;text-align:center;overflow-wrap:anywhere}
+  .seg .chip span{min-width:0;max-width:100%}
+  .seg .chip input{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+  .seg .chip:focus-within{outline:2px solid #ffd978;outline-offset:2px}
   .field{width:100%;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:18px;user-select:text;}
   .round{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);font-size:19px;cursor:pointer;}
   .card{box-shadow:0 3px 8px rgba(0,0,0,0.4);font-weight:bold;}
@@ -91,7 +98,7 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { useState, useEffect, useRef, useMemo } = React;
+const { useState, useEffect, useRef, useMemo, useId } = React;
 
 const SUITS = ['♠','♥','♦','♣'];
 const VALUES = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
@@ -298,15 +305,19 @@ function CardUI({card, hidden=false, size='md', magic=false}) {
 }
 
 function Seg({label, options, value, onChange}) {
+  const name = useId();
   return(
-    <div style={{marginBottom:18}}>
-      <div style={{fontSize:15,color:'#cdbff0',marginBottom:8}}>{label}</div>
-      <div style={{display:'flex',gap:8}}>
+    <fieldset className="seg">
+      <legend>{label}</legend>
+      <div className="seg-options">
         {options.map(([v,t])=>(
-          <button key={v} className={'chip'+(v===value?' on':'')} onClick={()=>onChange(v)}>{t}</button>
+          <label key={v} className={'chip'+(v===value?' on':'')}>
+            <input name={name} type="radio" value={String(v)} checked={v===value} onChange={()=>onChange(v)}/>
+            <span>{t}</span>
+          </label>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 }
 
