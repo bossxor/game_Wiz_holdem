@@ -27,6 +27,21 @@ try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const origin = "http://127.0.0.1:" + server.address().port;
   const app = origin + "/game/";
+  // A full or disabled settings store must not unmount the entire app.
+  const blocked = await browser.newContext({viewport:{width:320,height:700}});
+  await blocked.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("full","QuotaExceededError"); }; });
+  const bp = await blocked.newPage(), faults = [];
+  bp.on("pageerror", e=>faults.push(e.message));
+  await bp.goto(app);
+  try { await bp.getByRole("button",{name:/설정/}).click({timeout:10000}); }
+  catch (error) { assert.fail("Settings must remain usable during a storage failure: "+faults.join("; ")+"; "+error.message); }
+  await bp.getByLabel("닉네임").fill("임시사용");
+  await bp.getByRole("button",{name:"← 뒤로",exact:true}).click();
+  await bp.getByRole("button",{name:/설정/}).click();
+  assert.equal(await bp.getByLabel("닉네임").inputValue(),"임시사용");
+  assert.match(await bp.getByRole("status").innerText(),/저장/);
+  assert.deepEqual(faults,[]);
+  await blocked.close();
   for (const width of (process.env.WIZ_TEST_WIDTHS || "320,390,1440").split(",").map(Number)) {
     const context = await browser.newContext({ viewport: { width, height: 700 }, reducedMotion: "reduce" });
     const page = await context.newPage();
