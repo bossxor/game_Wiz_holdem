@@ -43,7 +43,16 @@ try {
   await page.getByText("빠른 시작", { exact: true }).click();
   await page.getByRole("button", { name: "게임 기록" }).waitFor();
   console.log("PASS: ordinary practice game reaches table offline");
-  await assert.rejects(() => page.goto(url + "/game/not-a-page"));
+  // Chromium can surface a network failure or the local fixture server's 404.
+  // Neither outcome may present the cached game for an unrelated route.
+  const missing = await page.goto(url + "/game/not-a-page").catch(error => {
+    assert.match(String(error), /ERR_(FAILED|INTERNET_DISCONNECTED|ABORTED)/);
+    return null;
+  });
+  if (missing) {
+    assert.equal(missing.status(), 404);
+    assert.equal(await page.getByText("게임 시작", { exact: true }).count(), 0);
+  }
   console.log("PASS: unknown paths are not treated as the game shell");
 } finally {
   await browser.close();

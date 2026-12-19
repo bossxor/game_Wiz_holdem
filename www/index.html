@@ -55,7 +55,10 @@
   .potpill b{font-weight:normal;font-size:21px;color:#fff;}
   .me{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.08);border-radius:20px;padding:14px 14px 8px;border:2px solid transparent;transition:all .25s;}
   .dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,10,42,0.6),rgba(18,10,42,0.95));border-top:1px solid rgba(255,255,255,0.1);}
-  .sheet{width:100%;max-width:480px;margin:0 auto;background:#241552;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto;}
+  .sheet{position:fixed;inset:auto 0 0;width:100%;max-width:480px;margin:0 auto;color:inherit;border:0;background:#241552;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:70vh;max-height:70dvh;overflow-y:auto;}
+  .sheet::backdrop{background:rgba(8,4,24,0.7);}
+  .log-close{min-width:34px;min-height:34px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#e4daff;cursor:pointer;font-size:19px;}
+  .log-close:focus-visible{outline:2px solid #ffd978;outline-offset:2px;}
   .dots::after{content:'';animation:dots 1.2s steps(4) infinite;}
   @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
   .float{position:absolute;font-size:46px;color:#fff;opacity:.13;animation:bob 5s ease-in-out infinite;}
@@ -461,7 +464,23 @@ function Game({cfg, settings, onExit}) {
   const [st, setSt] = useState(() => initGame(cfg, settings.name));
   const [raiseAmt, setRaiseAmt] = useState(st.bb*2);
   const [showLog, setShowLog] = useState(false);
+  const logTrigger = useRef(null);
+  const logDialog = useRef(null);
+  const logClose = useRef(null);
   const aiRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = logDialog.current;
+    if (showLog && dialog && !dialog.open) {
+      dialog.showModal();
+      logClose.current?.focus({preventScroll:true});
+    }
+  }, [showLog]);
+  const dismissLog = () => {
+    logDialog.current?.close();
+    setShowLog(false);
+    logTrigger.current?.focus({preventScroll:true});
+  };
   const BB = st.bb;
   const [base, jitter] = SPEED[settings.speed];
 
@@ -525,7 +544,7 @@ function Game({cfg, settings, onExit}) {
           </div>
           <div style={{fontSize:12,color:'#b9a8e6'}}>블라인드 {st.sb}/{st.bb}</div>
         </div>
-        <button className="round" aria-label="게임 기록" onClick={()=>setShowLog(true)}>📜</button>
+        <button className="round" aria-label="게임 기록" aria-haspopup="dialog" ref={logTrigger} onClick={()=>setShowLog(true)}>📜</button>
       </div>
 
       <div style={{flex:1,overflowY:'auto',padding:'2px 12px 8px',display:'flex',flexDirection:'column',gap:7}}>
@@ -659,18 +678,22 @@ function Game({cfg, settings, onExit}) {
       )}
 
       {showLog&&(
-        <div onClick={()=>setShowLog(false)} style={{position:'fixed',inset:0,background:'rgba(8,4,24,0.7)',display:'flex',alignItems:'flex-end',zIndex:10}}>
-          <div onClick={e=>e.stopPropagation()} className="sheet">
-            <div style={{display:'flex',justifyContent:'space-between',marginBottom:10,fontSize:19}}>
-              <span className="title" style={{fontSize:20}}>게임 로그</span>
-              <span onClick={()=>setShowLog(false)} style={{cursor:'pointer',color:'#b9a8e6'}}>✕</span>
-            </div>
-            {st.log.map((l,i)=><div key={i} style={{fontSize:14,color:i===0?'#ffe58a':'#9d90c8',marginBottom:6,lineHeight:1.5}}>{l}</div>)}
-            <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid rgba(255,255,255,0.12)',fontSize:13,color:'#9d90c8',lineHeight:1.8}}>
-              <span style={{color:'#ffd978'}}>핸드 순위</span><br/>로열 플러시 &gt; 스트레이트 플러시 &gt; 포카드 &gt; 풀 하우스 &gt; 플러시 &gt; 스트레이트 &gt; 트리플 &gt; 투 페어 &gt; 원 페어 &gt; 하이 카드
-            </div>
+        <dialog className="sheet" ref={logDialog} aria-labelledby="game-log-title"
+          onCancel={e=>{e.preventDefault();dismissLog();}}
+          onClick={e=>{
+            if(e.currentTarget!==e.target)return;
+            const box=e.currentTarget.getBoundingClientRect();
+            if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dismissLog();
+          }}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+            <h2 className="title" id="game-log-title" style={{fontSize:20}}>게임 로그</h2>
+            <button type="button" className="log-close" ref={logClose} aria-label="게임 기록 닫기" onClick={dismissLog}>✕</button>
           </div>
-        </div>
+          {st.log.map((l,i)=><div key={i} style={{fontSize:14,color:i===0?'#ffe58a':'#9d90c8',marginBottom:6,lineHeight:1.5}}>{l}</div>)}
+          <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid rgba(255,255,255,0.12)',fontSize:13,color:'#9d90c8',lineHeight:1.8}}>
+            <span style={{color:'#ffd978'}}>핸드 순위</span><br/>로열 플러시 &gt; 스트레이트 플러시 &gt; 포카드 &gt; 풀 하우스 &gt; 플러시 &gt; 스트레이트 &gt; 트리플 &gt; 투 페어 &gt; 원 페어 &gt; 하이 카드
+          </div>
+        </dialog>
       )}
     </div>
     </div>
