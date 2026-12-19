@@ -370,8 +370,8 @@ function App() {
   if(screen==='settings') return(
     <Screen title='설정' onBack={()=>setScreen('menu')}>
       <div style={{marginBottom:18}}>
-        <div style={{fontSize:15,color:'#cdbff0',marginBottom:8}}>닉네임</div>
-        <input className="field" value={settings.name} maxLength={8} onChange={e=>setSettings(s=>({...s,name:e.target.value}))}/>
+        <label htmlFor="wiz-nickname" style={{display:'block',fontSize:15,color:'#cdbff0',marginBottom:8}}>닉네임</label>
+        <input id="wiz-nickname" className="field" value={settings.name} maxLength={8} onChange={e=>setSettings(s=>({...s,name:e.target.value}))}/>
       </div>
       <Seg label='AI 속도' value={settings.speed} onChange={v=>setSettings(s=>({...s,speed:v}))} options={[['slow','느림'],['normal','보통'],['fast','빠름']]}/>
       <Seg label='추천 · 승률 도움말' value={settings.hint} onChange={v=>setSettings(s=>({...s,hint:v}))} options={[[true,'켜기'],[false,'끄기']]}/>
